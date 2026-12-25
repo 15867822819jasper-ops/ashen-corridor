@@ -148,7 +148,7 @@ if(p.jbuf&&p.left>0){p.vy=-6.6;p.left--;p.jbuf=0;p.coy=0;beep(300,.08,'triangle'
 if((p.abuf||key.a)&&p.atk<=0&&!p.roll){p.combo=p.chain?(p.combo+1)%3:0;const big=p.combo==2,reach=wp.r+(big?26:12);
 const near=foes.filter(f=>!f.sp&&Math.abs(f.x-p.x)<reach+30&&Math.abs(f.y-p.y)<50).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
 if(near&&!dir)p.face=near.x<p.x?-1:1;
-p.atk=p.atkT=Math.round(wp.cd*.8)+(big?6:0);p.chain=p.atk+24;p.abuf=0;p.vx+=p.face*(big?6:2.5);if(!p.ground)p.vy=Math.min(p.vy,-1);
+p.atk=p.atkT=Math.round(wp.cd*.8)+(big?6:0);p.chain=p.atk+24;p.abuf=0;p.vx+=p.face*(big?3.2:1.1);
 if(wp.rg){fire(p.face,0,big);p.vx-=p.face*3}else{fx.push({slash:p.combo,r:reach,t:14,x:0,y:0,vx:0,vy:0});noise(.11,big?500:900,.2,big?2400:4000);
 for(const f of foes){const dx=(f.x-p.x)*p.face;if(!f.sp&&dx>-14&&dx<reach+f.w/2&&f.y>p.y-p.h-18&&f.y-f.h<p.y+10)hurt(f,p.dmg*wp.m*(big?1.8:1),p.face,big)}
 if(big){shake=Math.max(shake,6);fx.push({ring:1,x:p.x+p.face*reach*.6,y:p.y-4,r:44,t:14,vx:0,vy:0});if(p.wave)shots.push({x:p.x,y:p.y-13,vx:p.face*6,vy:0,mine:p.wave,t:60,hit:new Set()})}}
@@ -256,10 +256,10 @@ path('#0007',()=>x.ellipse(p.x,p.y,12,3,0,0,7));glow(p.x,p.y-24,44,'80,180,255',
 if(!(p.inv%8>4)){const f=p.face;
 if(p.roll)hero('dash',p.x,p.y,f,1);
 else if(p.atk>0&&wp.rg)hero('idle',p.x,p.y,f,1,-f*.1);
-else if(p.atk>0){const t=Math.max(0,Math.min(1,1-p.atk/p.atkT)),c=p.combo;const frames=c===2?[4,5,6,7,8,9,10,11]:c===3?[8,9,10,11,12,13,14,15]:[4,5,6,7,8,9,10,11];const fi=frames[Math.min(frames.length-1,Math.floor(t*frames.length))];if(!heroAtlas(fi,p.x+f*(t<.22?-3:t<.72?5:8),p.y+2,f,1,.36)){if(t<.22){const q=t/.22;hero('idle',p.x-f*(5+q*2),p.y+2,f,1,-f*(.18+.12*q),1-.05*q,1+.04*q)}else if(t<.72){const q=(t-.22)/.5,arc=Math.sin(q*Math.PI);hero('attack',p.x+f*(2+q*7),p.y-arc*2,f,1,f*(c===2?.18:-.08)*arc,1+.16*arc,1-.07*arc)}else{const q=(t-.72)/.28;hero('attack',p.x+f*(9-q*5),p.y+q*2,f,1,f*.12*(1-q),1.12-.12*q,.93+.07*q)}}}
+else if(p.atk>0){const t=Math.max(0,Math.min(1,1-p.atk/p.atkT)),c=p.combo;const frames=c===0?[4,5,6,7]:c===1?[8,9,10,11]:[12,13,14,15];const fi=frames[Math.min(frames.length-1,Math.floor(t*frames.length))];if(!heroAtlas(fi,p.x+f*(t<.22?-3:t<.72?5:8),p.y+2,f,1,.36)){if(t<.22){const q=t/.22;hero('idle',p.x-f*(5+q*2),p.y+2,f,1,-f*(.18+.12*q),1-.05*q,1+.04*q)}else if(t<.72){const q=(t-.22)/.5,arc=Math.sin(q*Math.PI);hero('attack',p.x+f*(2+q*7),p.y-arc*2,f,1,f*(c===2?.18:-.08)*arc,1+.16*arc,1-.07*arc)}else{const q=(t-.72)/.28;hero('attack',p.x+f*(9-q*5),p.y+q*2,f,1,f*.12*(1-q),1.12-.12*q,.93+.07*q)}}}
 else if(p.inv>38)hero('hurt',p.x,p.y,f,1);
 else if(!p.ground)hero('jump',p.x,p.y,f,1,p.vy>0?f*.18:0);
-else if(Math.abs(p.vx)>.5){const q=Math.floor(now/110)%2;hero(q?'run':'jump',p.x,p.y-(q?0:2),f,1,f*.06)}
+else if(Math.abs(p.vx)>.5){const speed=Math.min(1,Math.abs(p.vx)/p.spd),bob=Math.sin(now/95)*1.2*speed;hero('run',p.x,p.y-bob,f,1,-f*.04*speed,1+.02*speed,1-.015*speed)}
 else hero('idle',p.x,p.y,f,1,0,1,1+Math.sin(now/300)*.025)}
 for(const f of fx)if(f.img){x.globalAlpha=Math.min(1,f.t/20);f.rot+=f.vx*.04*dk;pic(f.img,f.x,f.y,1,1,f.rot)}x.globalAlpha=1;
 
