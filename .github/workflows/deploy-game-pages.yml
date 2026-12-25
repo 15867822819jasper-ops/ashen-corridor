@@ -1,0 +1,46 @@
+name: Deploy web game for APK online updates
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "余烬回廊_角色攻击动画接入版.html"
+      - ".github/workflows/deploy-game-pages.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout game source
+        uses: actions/checkout@v4
+
+      - name: Prepare website
+        run: |
+          mkdir -p public
+          cp "余烬回廊_角色攻击动画接入版.html" public/index.html
+          touch public/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Publish website
+        id: deployment
+        uses: actions/deploy-pages@v4
